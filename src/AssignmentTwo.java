@@ -54,6 +54,7 @@ public class AssignmentTwo {
         demoPart4();
         demoPart5();
         demoPart6();
+        demoPart7();
 
         System.out.println();
         System.out.println("=== Simulation finished ===");
@@ -331,6 +332,87 @@ public class AssignmentTwo {
         // distinct visitors across the whole park: alice, bob, cindy, david = 4
         System.out.println("Distinct visitors served across the park (each person counted once): "
                 + park.countDistinctVisitors());
+    }
+
+    // ==================================================================
+    // PART 7 - Backing up and restoring the park
+    // ==================================================================
+
+    /** Builds a park, saves it, loads it into a fresh park, verifies it, and survives missing/corrupted files. */
+    private static void demoPart7() {
+        banner("PART 7 - Saving and restoring the park");
+
+        Park park = new Park();
+
+        Ride ghostTrain = new Ride("RD-07", "Ghost Train", 3, 10);
+        Show stuntShow = new Show("SH-04", "Stunt Show", 5, 40);
+        Staff tech = new Staff("2040", "Hugo Li", 27, "Ride Operator");
+        Staff lead = new Staff("2041", "Gina Wu", 33, "Show Host");
+
+        ghostTrain.assignOperator(tech);
+        stuntShow.assignOperator(lead);
+
+        Visitor w1 = new Visitor("1301", "Vera Lin", 14, "Child Pass");
+        Visitor w2 = new Visitor("1302", "Wes Ho", 36);
+        Visitor w3 = new Visitor("1303", "Xena Du", 25, "Annual Pass");
+        ghostTrain.joinLine(w1);
+        ghostTrain.joinLine(w2);
+        ghostTrain.joinLine(w3);
+        ghostTrain.recordVisit(w1);
+        ghostTrain.recordVisit(w2);
+
+        Visitor w4 = new Visitor("1304", "Yuki Mori", 20);
+        stuntShow.joinLine(w4);
+        stuntShow.recordVisit(w1);              // Vera also watched the show
+
+        park.registerAttraction(ghostTrain);
+        park.registerAttraction(stuntShow);
+
+        // save the park, then load it into a fresh park
+        ParkStorage.save(park, "park_backup.txt");
+        Park restored = ParkStorage.load("park_backup.txt");
+
+        System.out.println("--- verifying the restored park ---");
+        for (Attraction attraction : restored.getAttractions()) {
+            System.out.println("  " + attraction);   // id, name, capacity, operator
+            attraction.displayWaitingLine();         // same visitors, same order
+            attraction.displayHistory();             // same served visitors, same order
+        }
+
+        // a missing file must not crash the program
+        ParkStorage.load("no_such_backup.txt");
+
+        // a corrupted file: good records are restored, malformed lines are reported and skipped
+        writeCorruptedBackup();
+        Park partlyRestored = ParkStorage.load("corrupted_backup.txt");
+        Attraction haunted = partlyRestored.findById("RD-90");
+        if (haunted != null) {
+            haunted.displayWaitingLine();
+            haunted.displayHistory();
+        }
+    }
+
+    /** Creates a backup file that mixes valid records with malformed lines, to test error tolerance. */
+    private static void writeCorruptedBackup() {
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter("corrupted_backup.txt"))) {
+            writer.write("STAFF,3001,Gina Wu,33,Show Host");
+            writer.newLine();
+            writer.write("VISITOR,1001,Alice Nguyen,12,Child Pass");
+            writer.newLine();
+            writer.write("THIS LINE IS COMPLETE GARBAGE");
+            writer.newLine();
+            writer.write("VISITOR,9999,Bad Record,not-a-number,General");
+            writer.newLine();
+            writer.write("RIDE,RD-90,Haunted House,2,1,3001,10");
+            writer.newLine();
+            writer.write("LINE,RD-90,1001,8888");   // visitor 8888 is unknown -> warning
+            writer.newLine();
+            writer.write("HISTORY,RD-90,1001");
+            writer.newLine();
+        } catch (IOException exception) {
+            System.out.println("[DEMO] Could not write the corrupted test file: "
+                    + exception.getMessage());
+        }
     }
 
 }
