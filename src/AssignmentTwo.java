@@ -51,6 +51,7 @@ public class AssignmentTwo {
         demoPart1();
         demoPart2();
         demoPart3();
+        demoPart4();
 
         System.out.println();
         System.out.println("=== Simulation finished ===");
@@ -192,6 +193,40 @@ public class AssignmentTwo {
         merryGoRound.serveNextFromLine();   // Mia next
 
         merryGoRound.displayWaitingLine();
+    }
+
+    // ==================================================================
+    // PART 4 - The visit history
+    // ==================================================================
+
+    /** Records visitors in the history, checks membership and count, and displays it in both orders. */
+    private static void demoPart4() {
+        banner("PART 4 - The visit history and its two orderings");
+
+        Ride logFlume = new Ride("RD-03", "Log Flume", 5, 6);
+
+        Visitor alice = new Visitor("1001", "Alice Nguyen", 12, "Child Pass");
+        Visitor bob = new Visitor("1002", "Bob Smith", 34);
+        Visitor cindy = new Visitor("1003", "Cindy Luo", 28, "Annual Pass");
+        Visitor olderAlice = new Visitor("1005", "Alice Nguyen", 41, "Annual Pass");
+
+        // record visits; the same visitor may appear more than once
+        logFlume.recordVisit(bob);
+        logFlume.recordVisit(alice);
+        logFlume.recordVisit(olderAlice);
+        logFlume.recordVisit(cindy);
+        logFlume.recordVisit(alice);        // Alice rides the flume a second time
+
+        // does a particular visitor already appear in the history?
+        logFlume.hasServed(new Visitor("1002", "Bob Smith", 34));   // same ID -> found
+        logFlume.hasServed(new Visitor("1009", "Eva Gray", 22));    // unknown -> not found
+
+        System.out.println("Visitors in history (count, duplicates included): "
+                + logFlume.getVisitorsServedCount());
+
+        logFlume.displayHistory();               // serve order
+        logFlume.displayHistoryByAge();          // Comparable: natural ordering by age
+        logFlume.displayHistoryByNameThenAge();  // Comparator: name, then age for equal names
     }
 
 }

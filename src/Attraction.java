@@ -253,6 +253,17 @@ public abstract class Attraction {
         printVisitorList(sorted);
     }
 
+    /**
+     * Displays the history ordered by a second, independent means: name
+     * first, and for visitors with the same name, age decides the order.
+     * A Comparator supplies this ordering, fully independent of age.
+     */
+    public void displayHistoryByNameThenAge() {
+        List<Visitor> sorted = new ArrayList<>(servedHistory);
+        Collections.sort(sorted, new VisitorNameAgeComparator());
+        log("Visit history sorted by name, then age:");
+        printVisitorList(sorted);
+    }
 
     /** Prints a list of visitors, one per line, indented. */
     private void printVisitorList(List<Visitor> visitors) {
