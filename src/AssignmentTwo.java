@@ -53,6 +53,7 @@ public class AssignmentTwo {
         demoPart3();
         demoPart4();
         demoPart5();
+        demoPart6();
 
         System.out.println();
         System.out.println("=== Simulation finished ===");
@@ -281,6 +282,55 @@ public class AssignmentTwo {
         System.out.println("Cycles run after: Sky Swing=" + skySwing.getCyclesRun()
                 + ", Sea Lion Show=" + seaLions.getCyclesRun()
                 + ", Empty Test Ride=" + emptyRide.getCyclesRun());
+    }
+
+    // ==================================================================
+    // PART 6 - Managing the park
+    // ==================================================================
+
+    /** Registers attractions, looks one up by id, reports seats per attraction and distinct visitors park-wide. */
+    private static void demoPart6() {
+        banner("PART 6 - Managing all attractions at once");
+
+        Park park = new Park();
+
+        Ride verticalDrop = new Ride("RD-05", "Vertical Drop", 3, 12);
+        Show magicTheatre = new Show("SH-03", "Magic Theatre", 4, 30);
+        Ride carousel = new Ride("RD-06", "Carousel", 2, 3);
+
+        park.registerAttraction(verticalDrop);
+        park.registerAttraction(magicTheatre);
+        park.registerAttraction(carousel);
+        park.registerAttraction(new Ride("RD-06", "Duplicate Carousel", 2, 3));  // rejected: duplicate id
+
+        // look one up directly by its identifier
+        Attraction found = park.findById("SH-03");
+        System.out.println("  found -> " + found);
+        park.findById("RD-99");                 // not found
+
+        // build up some history so the reports have data
+        Visitor alice = new Visitor("1001", "Alice Nguyen", 12, "Child Pass");
+        Visitor bob = new Visitor("1002", "Bob Smith", 34);
+        Visitor cindy = new Visitor("1003", "Cindy Luo", 28, "Annual Pass");
+        Visitor david = new Visitor("1004", "David Kim", 7, "Child Pass");
+
+        verticalDrop.assignOperator(new Staff("2030", "Nina Park", 31, "Ride Operator"));
+        verticalDrop.joinLine(alice);
+        verticalDrop.joinLine(bob);
+        verticalDrop.joinLine(cindy);
+        verticalDrop.runCycle();                // serves 3 visitors: alice, bob, cindy
+        verticalDrop.joinLine(alice);
+        verticalDrop.runCycle();                // alice again: 4 seats, but only 3 distinct visitors
+        magicTheatre.recordVisit(alice);        // alice also visits the show
+        magicTheatre.recordVisit(david);
+        carousel.recordVisit(bob);              // bob also rides the carousel
+
+        // "seats" served: the same visitor attending again counts as another seat
+        park.reportSeatsServed();
+
+        // distinct visitors across the whole park: alice, bob, cindy, david = 4
+        System.out.println("Distinct visitors served across the park (each person counted once): "
+                + park.countDistinctVisitors());
     }
 
 }
