@@ -1,0 +1,7 @@
+# Compiled class files
+*.class
+bin/
+
+# Runtime-generated files
+park_backup.txt
+corrupted_backup.txt
