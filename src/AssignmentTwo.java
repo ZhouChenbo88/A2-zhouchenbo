@@ -52,6 +52,7 @@ public class AssignmentTwo {
         demoPart2();
         demoPart3();
         demoPart4();
+        demoPart5();
 
         System.out.println();
         System.out.println("=== Simulation finished ===");
@@ -227,6 +228,59 @@ public class AssignmentTwo {
         logFlume.displayHistory();               // serve order
         logFlume.displayHistoryByAge();          // Comparable: natural ordering by age
         logFlume.displayHistoryByNameThenAge();  // Comparator: name, then age for equal names
+    }
+
+    // ==================================================================
+    // PART 5 - Operating an attraction
+    // ==================================================================
+
+    /** Runs cycles on rides and shows, including every refusal case and a show to an empty house. */
+    private static void demoPart5() {
+        banner("PART 5 - Running cycles (rides and shows decide differently)");
+
+        Staff operator = new Staff("2020", "Hugo Li", 27, "Ride Operator");
+        Ride skySwing = new Ride("RD-04", "Sky Swing", 2, 8);        // 2 visitors per cycle
+        Show seaLions = new Show("SH-02", "Sea Lion Show", 3, 20);   // 3 visitors per performance
+
+        System.out.println("Cycles run before: Sky Swing=" + skySwing.getCyclesRun()
+                + ", Sea Lion Show=" + seaLions.getCyclesRun());
+
+        // case 1: a ride refuses to run without an operator (even with people waiting)
+        skySwing.joinLine(new Visitor("1201", "Quinn Yu", 15));
+        skySwing.joinLine(new Visitor("1202", "Ryan Wu", 20));
+        skySwing.runCycle();                    // REFUSED: no operator assigned
+
+        // case 2: a ride refuses to run when nobody is waiting
+        Ride emptyRide = new Ride("RD-99", "Empty Test Ride", 2, 8);
+        emptyRide.assignOperator(operator);
+        emptyRide.runCycle();                   // REFUSED: no visitors waiting
+
+        // case 3: a successful ride cycle: takes the first 2 visitors from the line
+        skySwing.assignOperator(operator);
+        skySwing.joinLine(new Visitor("1203", "Sara Ma", 18));
+        skySwing.runCycle();                    // serves Quinn and Ryan
+        skySwing.displayWaitingLine();
+        skySwing.displayHistory();
+
+        // case 4: a ride refuses while it is closed for inspection
+        skySwing.closeForInspection();
+        skySwing.runCycle();                    // REFUSED: closed for inspection
+        skySwing.recordInspectionResult(true, "Routine safety check");   // reopens the ride
+        skySwing.runCycle();                    // serves Sara, the last waiting visitor
+
+        // case 5: a show refuses without an operator...
+        seaLions.runCycle();                    // REFUSED: no operator assigned
+
+        // case 6: ...but goes ahead with an EMPTY house: an empty performance still counts as a cycle
+        seaLions.assignOperator(new Staff("2021", "Ivy Chen", 24, "Show Host"));
+        seaLions.runCycle();                    // runs even though the queue is empty
+        seaLions.joinLine(new Visitor("1204", "Tom Fu", 30));
+        seaLions.joinLine(new Visitor("1205", "Uma Gao", 26));
+        seaLions.runCycle();                    // serves both visitors
+
+        System.out.println("Cycles run after: Sky Swing=" + skySwing.getCyclesRun()
+                + ", Sea Lion Show=" + seaLions.getCyclesRun()
+                + ", Empty Test Ride=" + emptyRide.getCyclesRun());
     }
 
 }
