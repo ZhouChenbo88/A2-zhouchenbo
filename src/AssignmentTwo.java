@@ -48,6 +48,7 @@ public class AssignmentTwo {
         System.out.println(" Student: Zhou Chenbo    ID: 25259780");
         System.out.println("======================================================================");
 
+        demoPart1();
 
         System.out.println();
         System.out.println("=== Simulation finished ===");
@@ -59,6 +60,68 @@ public class AssignmentTwo {
         System.out.println("--------------------------------------------------------------------");
         System.out.println(" " + title);
         System.out.println("--------------------------------------------------------------------");
+    }
+
+    // ==================================================================
+    // PART 1 - Modelling the park's people
+    // ==================================================================
+
+    /** Creates staff and visitors, prints all details, and orders visitors by age. */
+    private static void demoPart1() {
+        banner("PART 1 - Modelling the park's people");
+
+        // staff members (numeric id, name, age, plus role information)
+        Staff rideOperator = new Staff("2001", "Emma Watson", 29, "Ride Operator");
+        Staff showHost = new Staff("2002", "Frank Zhang", 45, "Show Host");
+        Staff gardener = new Staff("2003", "Grace Liu", 33);   // role defaults to "Attendant"
+
+        // visitors (some with an explicit ticket type, one with the default)
+        Visitor alice = new Visitor("1001", "Alice Nguyen", 12, "Child Pass");
+        Visitor bob = new Visitor("1002", "Bob Smith", 34);
+        Visitor cindy = new Visitor("1003", "Cindy Luo", 28, "Annual Pass");
+        Visitor david = new Visitor("1004", "David Kim", 7, "Child Pass");
+        Visitor olderAlice = new Visitor("1005", "Alice Nguyen", 41, "Annual Pass");
+
+        System.out.println("Staff and visitor details (toString of every object):");
+        System.out.println("  " + rideOperator);
+        System.out.println("  " + showHost);
+        System.out.println("  " + gardener);
+        System.out.println("  " + alice);
+        System.out.println("  " + bob);
+        System.out.println("  " + cindy);
+        System.out.println("  " + david);
+        System.out.println("  " + olderAlice);
+
+        // two different objects refer to the same person when the IDs match (equals is ID-based)
+        Visitor samePersonNewObject = new Visitor("1001", "Alice Nguyen", 12);
+        System.out.println("Same person check (different object, same ID 1001): "
+                + alice.equals(samePersonNewObject));
+        Visitor someoneElse = new Visitor("1009", "Alice Nguyen", 12);
+        System.out.println("Same person check (different object, different ID): "
+                + alice.equals(someoneElse));
+
+        // visitors can be ordered by age (natural ordering via Comparable)
+        List<Visitor> visitors = new ArrayList<>();
+        visitors.add(bob);
+        visitors.add(david);
+        visitors.add(olderAlice);
+        visitors.add(alice);
+        visitors.add(cindy);
+        System.out.println("Visitors before sorting (join order): " + visitorNames(visitors));
+        Collections.sort(visitors);   // uses Visitor.compareTo: order by age
+        System.out.println("Visitors after sorting by age:        " + visitorNames(visitors));
+    }
+
+    /** Joins the names (with ages) of a visitor list into one readable line. */
+    private static String visitorNames(List<Visitor> visitors) {
+        StringBuilder builder = new StringBuilder();
+        for (Visitor visitor : visitors) {
+            if (builder.length() > 0) {
+                builder.append(" -> ");
+            }
+            builder.append(visitor.getName()).append(" (").append(visitor.getAge()).append(")");
+        }
+        return builder.toString();
     }
 
 }
