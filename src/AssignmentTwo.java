@@ -50,6 +50,7 @@ public class AssignmentTwo {
 
         demoPart1();
         demoPart2();
+        demoPart3();
 
         System.out.println();
         System.out.println("=== Simulation finished ===");
@@ -160,6 +161,37 @@ public class AssignmentTwo {
         System.out.println("  " + coaster.getInspectionStatus());
         System.out.println("  " + dolphin);   // a show is not inspectable - it has no inspection status
         System.out.println("  " + northToilets.getInspectionStatus());
+    }
+
+    // ==================================================================
+    // PART 3 - The waiting line
+    // ==================================================================
+
+    /** Adds visitors to a line, displays it, serves the next visitor, and displays it again. */
+    private static void demoPart3() {
+        banner("PART 3 - The waiting line (first in, first served)");
+
+        Ride merryGoRound = new Ride("RD-02", "Merry-Go-Round", 3, 3);
+        merryGoRound.assignOperator(new Staff("2010", "Ivy Chen", 24, "Ride Operator"));
+
+        Visitor v1 = new Visitor("1101", "Liam Novak", 16);
+        Visitor v2 = new Visitor("1102", "Mia Torres", 22, "Annual Pass");
+        Visitor v3 = new Visitor("1103", "Noah Patel", 19);
+        Visitor v4 = new Visitor("1104", "Olivia King", 31);
+        Visitor v5 = new Visitor("1105", "Peter Sun", 27, "Annual Pass");
+
+        merryGoRound.joinLine(v1);
+        merryGoRound.joinLine(v2);
+        merryGoRound.joinLine(v3);
+        merryGoRound.joinLine(v4);
+        merryGoRound.joinLine(v5);
+
+        merryGoRound.displayWaitingLine();
+
+        merryGoRound.serveNextFromLine();   // Liam joined first, so Liam is served first
+        merryGoRound.serveNextFromLine();   // Mia next
+
+        merryGoRound.displayWaitingLine();
     }
 
 }
