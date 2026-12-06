@@ -55,6 +55,7 @@ public class AssignmentTwo {
         demoPart5();
         demoPart6();
         demoPart7();
+        demoPart8();
 
         System.out.println();
         System.out.println("=== Simulation finished ===");
@@ -415,4 +416,58 @@ public class AssignmentTwo {
         }
     }
 
+    // ==================================================================
+    // PART 8 - Running the park concurrently
+    // ==================================================================
+
+    /** Runs several attractions at the same time on a thread pool and reports the final park-wide total. */
+    private static void demoPart8() {
+        banner("PART 8 - Running several attractions at the same time");
+
+        Park park = new Park();
+
+        Ride rapidRiver = new Ride("RD-08", "Rapid River", 3, 10);
+        Show birdShow = new Show("SH-05", "Bird Show", 4, 15);
+        Ride pirateShip = new Ride("RD-09", "Pirate Ship", 2, 8);
+
+        rapidRiver.assignOperator(new Staff("2050", "Nina Park", 31, "Ride Operator"));
+        birdShow.assignOperator(new Staff("2051", "Oscar Tan", 38, "Show Host"));
+        pirateShip.assignOperator(new Staff("2052", "Pam Ren", 26, "Ride Operator"));
+
+        // 9 visitors queue for the rapids, 7 for the show, 6 for the ship
+        for (int i = 1; i <= 9; i++) {
+            rapidRiver.joinLine(new Visitor("140" + i, "Rapids Guest " + i, 15 + i));
+        }
+        for (int i = 1; i <= 7; i++) {
+            birdShow.joinLine(new Visitor("150" + i, "Bird Guest " + i, 18 + i));
+        }
+        for (int i = 1; i <= 6; i++) {
+            pirateShip.joinLine(new Visitor("160" + i, "Ship Guest " + i, 12 + i));
+        }
+
+        park.registerAttraction(rapidRiver);
+        park.registerAttraction(birdShow);
+        park.registerAttraction(pirateShip);
+        System.out.println("Park-wide total before any cycle: " + park.getTotalVisitorsServed());
+
+        // hand the work of every attraction to a pool of worker threads (not one thread per attraction by hand)
+        ExecutorService pool = Executors.newFixedThreadPool(3);
+        for (Attraction attraction : park.getAttractions()) {
+            pool.execute(new AttractionCycleTask(attraction, 3));   // each attraction runs 3 cycles
+        }
+        pool.shutdown();
+
+        // wait until every attraction has finished before reporting the final total
+        try {
+            boolean finished = pool.awaitTermination(60, TimeUnit.SECONDS);
+            System.out.println("[POOL] All worker threads finished: " + finished);
+        } catch (InterruptedException exception) {
+            System.out.println("[POOL] Interrupted while waiting for the pool: "
+                    + exception.getMessage());
+        }
+
+        System.out.println("Park-wide total visitors served today (AtomicInteger, thread-safe): "
+                + park.getTotalVisitorsServed());
+        park.reportSeatsServed();
+    }
 }

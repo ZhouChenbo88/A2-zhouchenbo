@@ -4,10 +4,11 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * Manages the whole collection of the park's attractions at once (Part
- * 6).
+ * 6) and the park-wide tally of visitors served (Part 8).
  *
  * <p>Collection choices:</p>
  * <ul>
@@ -20,6 +21,9 @@ import java.util.Set;
  *       objects as the same person because Visitor overrides equals and
  *       hashCode. This differs from an attraction's history (a List),
  *       where the same visitor may legitimately appear more than once.</li>
+ *   <li>The park-wide total is an AtomicInteger: every attraction
+ *       updates it as it runs, and several attractions run at the same
+ *       time in Part 8.</li>
  * </ul>
  *
  * @author Zhou Chenbo (student id 25259780)
@@ -31,8 +35,17 @@ public class Park {
     private final Map<String, Attraction> attractions = new HashMap<>();
 
     /**
+     * Park-wide tally of visitors served, kept up to date as attractions
+     * run. Every registered attraction updates this counter from its own
+     * runCycle, possibly at the same time, hence AtomicInteger.
+     */
+    private final AtomicInteger totalVisitorsServed = new AtomicInteger(0);
+
+    /**
      * Registers an attraction with the park. Identifiers are unique, so
      * registering a second attraction under an existing id is rejected.
+     * The shared park-wide counter is wired into the attraction, so from
+     * now on it updates the park total as it runs.
      *
      * @param attraction the attraction to register
      */
@@ -47,6 +60,7 @@ public class Park {
             return;
         }
         attractions.put(attraction.getId(), attraction);
+        attraction.setParkTotalCounter(totalVisitorsServed);
         System.out.println("[PARK] Registered attraction: " + attraction);
     }
 
@@ -102,5 +116,13 @@ public class Park {
     /** @return all registered attractions */
     public Collection<Attraction> getAttractions() {
         return new ArrayList<>(attractions.values());
+    }
+
+    /**
+     * @return the park-wide total of visitors served, updated by every
+     *         attraction as it runs (thread-safe)
+     */
+    public int getTotalVisitorsServed() {
+        return totalVisitorsServed.get();
     }
 }

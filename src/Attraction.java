@@ -3,6 +3,7 @@ import java.util.Collections;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Queue;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * Abstract common core of every attraction in the park: rides and shows.
@@ -56,6 +57,14 @@ public abstract class Attraction {
      * cycles, and the serve order is worth keeping.
      */
     private final List<Visitor> servedHistory = new ArrayList<>();
+
+    /**
+     * Shared park-wide tally of visitors served (Part 8). The park wires
+     * this counter into every attraction; each attraction updates it as
+     * it runs. AtomicInteger because several attractions update it at the
+     * same time.
+     */
+    private AtomicInteger parkTotalServed;
 
     /**
      * Creates an attraction after validating every value.
@@ -282,7 +291,7 @@ public abstract class Attraction {
      * at all; if not, it refuses and reports why. When a cycle runs, it
      * takes the appropriate number of visitors from the front of the
      * waiting line, moves them into the history, and records that another
-     * cycle has run.
+     * cycle has run. Finally the shared park-wide total is updated.
      *
      * <p>Each kind of attraction supplies its own rule for running a
      * cycle through {@link #getRefusalReason()}: a ride refuses unless
@@ -307,6 +316,9 @@ public abstract class Attraction {
         cyclesRun++;
         log("Cycle #" + cyclesRun + " completed - served " + taken
                 + " visitor(s); seats served so far: " + servedHistory.size());
+        if (parkTotalServed != null) {
+            parkTotalServed.addAndGet(taken);   // thread-safe update of the park-wide total
+        }
     }
 
     /**
@@ -330,6 +342,22 @@ public abstract class Attraction {
      */
     public void setCyclesRun(int cyclesRun) {
         this.cyclesRun = cyclesRun;
+    }
+
+    // ------------------------------------------------------------------
+    // Shared park-wide counter (Part 8)
+    // ------------------------------------------------------------------
+
+    /**
+     * Wires the shared park-wide tally of visitors served into this
+     * attraction. The park (Part 8) connects every attraction to one
+     * AtomicInteger; from then on every attraction updates the total as
+     * it runs.
+     *
+     * @param counter the shared, thread-safe park-wide counter
+     */
+    public void setParkTotalCounter(AtomicInteger counter) {
+        this.parkTotalServed = counter;
     }
 
     // ------------------------------------------------------------------
