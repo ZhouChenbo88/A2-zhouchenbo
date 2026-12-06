@@ -49,6 +49,7 @@ public class AssignmentTwo {
         System.out.println("======================================================================");
 
         demoPart1();
+        demoPart2();
 
         System.out.println();
         System.out.println("=== Simulation finished ===");
@@ -122,6 +123,43 @@ public class AssignmentTwo {
             builder.append(visitor.getName()).append(" (").append(visitor.getAge()).append(")");
         }
         return builder.toString();
+    }
+
+    // ==================================================================
+    // PART 2 - Modelling the park's attractions
+    // ==================================================================
+
+    /** Creates a ride, a show and a toilet; assigns/removes an operator; inspects the ride and the toilet. */
+    private static void demoPart2() {
+        banner("PART 2 - Modelling the park's attractions");
+
+        // one ride, one show, one toilet
+        Ride coaster = new Ride("RD-01", "Thunder Coaster", 4, 10);   // batch of 4, min age 10
+        Show dolphin = new Show("SH-01", "Dolphin Splash", 6, 25);    // batch of 6, 25 minutes
+        Toilet northToilets = new Toilet("North Gate Toilets");
+
+        System.out.println(coaster);
+        System.out.println(dolphin);
+        System.out.println(northToilets);
+
+        // assign and remove an operator
+        Staff rideOperator = new Staff("2001", "Emma Watson", 29, "Ride Operator");
+        Staff showHost = new Staff("2002", "Frank Zhang", 45, "Show Host");
+        coaster.assignOperator(rideOperator);
+        coaster.removeOperator();
+        coaster.assignOperator(rideOperator);
+        dolphin.assignOperator(showHost);
+
+        // a staff member inspects a ride: it is closed while the inspection is underway
+        showHost.performInspection(coaster, true, "All safety bars working");
+
+        // ... and a toilet: same Inspectable contract, although a toilet is not an attraction
+        rideOperator.performInspection(northToilets, false, "Broken tap in cubicle 2");
+
+        System.out.println("Status reports:");
+        System.out.println("  " + coaster.getInspectionStatus());
+        System.out.println("  " + dolphin);   // a show is not inspectable - it has no inspection status
+        System.out.println("  " + northToilets.getInspectionStatus());
     }
 
 }
